@@ -1,0 +1,23 @@
+{
+  "type": "sequence",
+  "title": "static volatile int: thấy nhau, nhưng vẫn mất lần cộng",
+  "subtitle": "Mỗi lần đọc và ghi đều đi thật ra bộ nhớ dùng chung; counter++ vẫn là 3 bước rời nhau",
+  "nodes": [
+    { "id": "a1", "label": "A đọc thật: 500", "group": "Thread A" },
+    { "id": "m1", "label": "counter = 500", "group": "Bộ nhớ dùng chung" },
+    { "id": "b1", "label": "B đọc thật: 500", "group": "Thread B" },
+    { "id": "a2", "label": "A cộng: 501", "group": "Thread A" },
+    { "id": "b2", "label": "B cộng: 501", "group": "Thread B" },
+    { "id": "m2", "label": "A ghi: counter = 501 (mọi thread thấy ngay)", "group": "Bộ nhớ dùng chung" },
+    { "id": "m3", "label": "B ghi đè: counter = 501 (vẫn mất 1 lần cộng)", "group": "Bộ nhớ dùng chung" }
+  ],
+  "edges": [
+    { "from": "m1", "to": "a1", "label": "read" },
+    { "from": "m1", "to": "b1", "label": "read" },
+    { "from": "a1", "to": "a2" },
+    { "from": "b1", "to": "b2" },
+    { "from": "a2", "to": "m2", "label": "write" },
+    { "from": "b2", "to": "m3", "label": "write" },
+    { "from": "m2", "to": "m3", "label": "bị ghi đè" }
+  ]
+}

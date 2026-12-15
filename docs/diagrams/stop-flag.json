@@ -1,0 +1,20 @@
+{
+  "type": "sequence",
+  "title": "Cờ running không volatile: thread không bao giờ dừng",
+  "subtitle": "Chỉ 1 thread ghi, nhiều thread đọc: thêm volatile là đủ sửa",
+  "nodes": [
+    { "id": "t1a", "label": "T1 nạp running vào thanh ghi: true", "group": "Thread 1 (vòng lặp)" },
+    { "id": "m1", "label": "running = true", "group": "Bộ nhớ dùng chung" },
+    { "id": "t2a", "label": "T2 sleep 1 giây", "group": "Thread 2" },
+    { "id": "t1b", "label": "JIT: if (running) while (true) {}", "group": "Thread 1 (vòng lặp)" },
+    { "id": "m2", "label": "running = false", "group": "Bộ nhớ dùng chung" },
+    { "id": "t1c", "label": "T1 lặp mãi, CPU 100%", "group": "Thread 1 (vòng lặp)" }
+  ],
+  "edges": [
+    { "from": "m1", "to": "t1a", "label": "đọc 1 lần" },
+    { "from": "t1a", "to": "t1b", "label": "JIT tối ưu" },
+    { "from": "t2a", "to": "m2", "label": "ghi false" },
+    { "from": "t1b", "to": "t1c", "label": "không đọc lại" },
+    { "from": "m2", "to": "t1c", "label": "KHÔNG tới được T1" }
+  ]
+}

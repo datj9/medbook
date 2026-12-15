@@ -1,0 +1,23 @@
+{
+  "type": "sequence",
+  "title": "static int: JIT giữ counter trong thanh ghi",
+  "subtitle": "JIT được phép (không bắt buộc) đọc 1 lần, cộng 1000 lần trong thanh ghi, ghi 1 lần",
+  "nodes": [
+    { "id": "a1", "label": "A nạp counter vào thanh ghi: 0", "group": "Thread A (thanh ghi)" },
+    { "id": "m1", "label": "counter = 0", "group": "Bộ nhớ dùng chung" },
+    { "id": "b1", "label": "B nạp counter vào thanh ghi: 0", "group": "Thread B (thanh ghi)" },
+    { "id": "a2", "label": "A cộng 1000 lần trong thanh ghi: 1000", "group": "Thread A (thanh ghi)" },
+    { "id": "b2", "label": "B cộng 1000 lần trong thanh ghi: 1000", "group": "Thread B (thanh ghi)" },
+    { "id": "m2", "label": "A ghi: counter = 1000", "group": "Bộ nhớ dùng chung" },
+    { "id": "m3", "label": "B ghi đè: counter = 1000 (mất 1000 lần cộng)", "group": "Bộ nhớ dùng chung" }
+  ],
+  "edges": [
+    { "from": "m1", "to": "a1", "label": "đọc 1 lần" },
+    { "from": "m1", "to": "b1", "label": "đọc 1 lần" },
+    { "from": "a1", "to": "a2", "label": "không đọc lại" },
+    { "from": "b1", "to": "b2", "label": "không đọc lại" },
+    { "from": "a2", "to": "m2", "label": "ghi 1 lần" },
+    { "from": "b2", "to": "m3", "label": "ghi 1 lần" },
+    { "from": "m2", "to": "m3", "label": "bị ghi đè" }
+  ]
+}

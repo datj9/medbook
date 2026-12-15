@@ -10,9 +10,9 @@ Details for every step: ROADMAP.md. Tick a box when its "done when" check passes
 - [x] Create a public GitHub/GitLab repo and push the first commit
 
 ## M-0.5 Java bridge (10 h), target 18 Dec
-- [ ] Records, sealed + pattern switch (add a 4th case, read the compile error), stream + Optional
-- [ ] `labs/java-bridge/` Maven + JUnit 5; map pom.xml/JUnit to package.json/Jest in NOTES.md
-- [ ] Races: shared `counter++` and parallel `ArrayList.add`, record wrong counts, fix + test
+- [x] Records, sealed + pattern switch (add a 4th case, read the compile error), stream + Optional
+- [ ] `labs/java-bridge/` Maven + JUnit 5; map pom.xml/JUnit to package.json/Jest in NOTES.md (JUnit part skipped 15/12; learn it in M1 via @QuarkusTest)
+- [x] Races: shared `counter++` and parallel `ArrayList.add`, record wrong counts, fix + test
 - [ ] CompletableFuture: port a Promise.all/.then example, print the thread in every stage
 - [ ] 10k sleeping tasks: 200 platform threads vs virtual threads, record times; CPU-bound case
 - [ ] Spring self-invocation `@Transactional` bug, then the same code on Quarkus

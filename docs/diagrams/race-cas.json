@@ -1,0 +1,96 @@
+{
+  "type": "sequence",
+  "title": "AtomicInteger: incrementAndGet() bằng vòng CAS",
+  "subtitle": "So sánh và ghi là 1 lệnh CPU; ai thua thì đọc lại và thử lại",
+  "nodes": [
+    {
+      "id": "a1",
+      "label": "A đọc 500",
+      "group": "Thread A"
+    },
+    {
+      "id": "r1",
+      "label": "counter = 500",
+      "group": "Bộ nhớ dùng chung"
+    },
+    {
+      "id": "b1",
+      "label": "B đọc 500",
+      "group": "Thread B"
+    },
+    {
+      "id": "a2",
+      "label": "A: CAS(500 → 501) THÀNH CÔNG",
+      "group": "Thread A"
+    },
+    {
+      "id": "r2",
+      "label": "counter = 501",
+      "group": "Bộ nhớ dùng chung"
+    },
+    {
+      "id": "b2",
+      "label": "B: CAS(500 → 501) THẤT BẠI, bộ nhớ đã là 501",
+      "group": "Thread B"
+    },
+    {
+      "id": "b3",
+      "label": "B đọc lại 501",
+      "group": "Thread B"
+    },
+    {
+      "id": "b4",
+      "label": "B: CAS(501 → 502) THÀNH CÔNG",
+      "group": "Thread B"
+    },
+    {
+      "id": "r3",
+      "label": "counter = 502 (không mất lần nào)",
+      "group": "Bộ nhớ dùng chung"
+    }
+  ],
+  "edges": [
+    {
+      "from": "r1",
+      "to": "a1",
+      "label": "read"
+    },
+    {
+      "from": "r1",
+      "to": "b1",
+      "label": "read"
+    },
+    {
+      "from": "a1",
+      "to": "a2"
+    },
+    {
+      "from": "a2",
+      "to": "r2",
+      "label": "swap"
+    },
+    {
+      "from": "b1",
+      "to": "b2"
+    },
+    {
+      "from": "r2",
+      "to": "b2",
+      "label": "so sánh: lệch"
+    },
+    {
+      "from": "b2",
+      "to": "b3",
+      "label": "retry"
+    },
+    {
+      "from": "b3",
+      "to": "b4"
+    },
+    {
+      "from": "b4",
+      "to": "r3",
+      "label": "swap"
+    }
+  ]
+}
