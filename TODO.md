@@ -4,10 +4,22 @@ Details for every step: ROADMAP.md. Tick a box when its "done when" check passes
 **Hard date: apply before 06/01/2027 (after M4).**
 
 ## M0 Setup (2 h), target 14 Dec
-- [ ] Install JDK 21+, Quarkus CLI, Docker, mongosh
-- [ ] Ask Claude Code for `docker-compose.yml` (Postgres, Mongo replica set, Kafka, RabbitMQ, Redis, Keycloak)
-- [ ] `docker compose up -d`, then confirm `docker compose ps` shows everything healthy
-- [ ] Create a public GitHub/GitLab repo and push the first commit
+- [x] Install JDK 21+, Quarkus CLI, Docker, mongosh
+- [x] Ask Claude Code for `docker-compose.yml` (Postgres, Mongo replica set, Kafka, RabbitMQ, Redis, Keycloak)
+- [x] `docker compose up -d`, then confirm `docker compose ps` shows everything healthy
+- [x] Create a public GitHub/GitLab repo and push the first commit
+
+## M-0.5 Java bridge (10 h), target 18 Dec
+- [ ] Records, sealed + pattern switch (add a 4th case, read the compile error), stream + Optional
+- [ ] `labs/java-bridge/` Maven + JUnit 5; map pom.xml/JUnit to package.json/Jest in NOTES.md
+- [ ] Races: shared `counter++` and parallel `ArrayList.add`, record wrong counts, fix + test
+- [ ] CompletableFuture: port a Promise.all/.then example, print the thread in every stage
+- [ ] 10k sleeping tasks: 200 platform threads vs virtual threads, record times; CPU-bound case
+- [ ] Spring self-invocation `@Transactional` bug, then the same code on Quarkus
+- [ ] JPA N+1: count queries, fix with JOIN FETCH and @BatchSize
+- [ ] Break it: `synchronized` pinning on virtual threads
+- [ ] NOTES.md: Node vs Spring MVC vs Vert.x thread-model table
+- [ ] Redo the diagnostic quiz, score at least 24/30
 
 ## M1 patient-service (7 h), target 20 Dec
 - [ ] `quarkus create app` with rest-jackson, hibernate-orm-panache, jdbc-postgresql, validator, health, openapi
@@ -16,10 +28,10 @@ Details for every step: ROADMAP.md. Tick a box when its "done when" check passes
 - [ ] Bean Validation + exception mapper
 - [ ] `@QuarkusTest` + RestAssured with Dev Services (no manual DB config)
 - [ ] Break it: POST without `@Transactional`, note the error in NOTES.md
-- [ ] L2: port one Spring controller; README table of start time + RSS
+- [ ] L2: same endpoint in Express/NestJS and Quarkus; README table of start time + RSS
 - [ ] Answer Q82-Q91 out loud
 
-## M2 appointment-service on MongoDB (8 h), target 23 Dec
+## M2 appointment-service on MongoDB (6.5 h), target 23 Dec
 - [ ] Create the service with mongodb-panache (blocking first)
 - [ ] `Appointment` model; ADR 001 embed vs reference
 - [ ] Seed 200k appointments (Claude Code may write the script)
@@ -27,7 +39,6 @@ Details for every step: ROADMAP.md. Tick a box when its "done when" check passes
 - [ ] ESR compound index, record `explain` again
 - [ ] Partial unique slot index; 50-parallel test, exactly 1 succeeds; 409 on duplicate
 - [ ] Break it: drop the unique index, count double bookings
-- [ ] 5-stage aggregation (top doctors) + test
 - [ ] Answer Q102-Q109
 
 ## M3 Reactive appointment-service (8 h), target 27 Dec
@@ -42,13 +53,12 @@ Details for every step: ROADMAP.md. Tick a box when its "done when" check passes
 - [ ] NOTES.md: reactive vs virtual threads in your own words
 - [ ] Answer Q92-Q101
 
-## M4 audit-service in plain Vert.x 5 (9 h), target 03 Jan
+## M4 audit-service in plain Vert.x 5 (7 h), target 03 Jan
 - [ ] Maven project: vertx-core, web, kafka-client, mongo-client, junit5
 - [ ] KafkaIngestVerticle, sends to `audit.write`
 - [ ] MongoWriterVerticle, inserts + replies
 - [ ] HttpVerticle `GET /audit` + `{patientId:1, at:-1}` index
-- [ ] ReportWorkerVerticle (WORKER threading model)
-- [ ] Deploy 4 HttpVerticle instances; draw the event loops in NOTES.md
+- [ ] Draw the event loops and verticles in NOTES.md (single instance)
 - [ ] vertx-junit5 tests + no-blocked-thread test
 - [ ] Break it: sleep inside MongoWriterVerticle, observe the effect
 - [ ] End-to-end check: appointment → Kafka → audit → Mongo
@@ -58,6 +68,11 @@ Details for every step: ROADMAP.md. Tick a box when its "done when" check passes
 - [ ] Update CV with the repo link + measured numbers (§12 CV line)
 - [ ] Submit the JobsGo application
 - [ ] Ask about the degree requirement if needed (§0)
+
+## M4+ Deferred extras (3.5 h), target 08 Jan
+- [ ] M2: 5-stage aggregation (top doctors) + test
+- [ ] M4: ReportWorkerVerticle (WORKER threading model)
+- [ ] M4: deploy 4 HttpVerticle instances; redraw the event loops in NOTES.md
 
 ## M5 Security (6 h), target 11 Jan
 - [ ] `quarkus-oidc` + Keycloak realm (patient/doctor/admin/auditor)

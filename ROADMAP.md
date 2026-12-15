@@ -6,7 +6,7 @@ Section references like **§2.5** point back to `java_job_interview.md`. Lab IDs
 
 > **Deadline check.** Applications for the JD close on **06/01/2027**, and today is 14/12/2026. That leaves 23 days.
 > The full roadmap is about 66 hours, roughly 7 weeks at 10 h/week. You can't finish it before the deadline, so split it:
-> - **Before you apply (by about 04/01/2027):** M0-M4, about 34 h. That covers the core JD stack: Quarkus, MongoDB, Mutiny and Vert.x. Put the repo link in your CV.
+> - **Before you apply (by about 04/01/2027):** M0, M-0.5, M1-M4, about 40 h (pace: about 2 h/day). M-0.5 was added after a 5/30 diagnostic quiz; to keep the dates, M2 step 7 and M4 steps 5-6 moved to after you apply. That covers the core JD stack: Quarkus, MongoDB, Mutiny and Vert.x. Put the repo link in your CV.
 > - **After you apply, while you wait for the interview:** M5-M9.
 
 ---
@@ -98,7 +98,7 @@ After you understand an answer, delete the `ASK` comment and write the insight i
 
 | When | Prompt |
 | --- | --- |
-| Before reading a § | `Read java_job_interview.md §2.1-2.2. I know Spring Boot well. Explain the event loop using Spring/Tomcat comparisons, then ask me 3 questions. Wait for my answers.` |
+| Before reading a § | `Read java_job_interview.md §2.1-2.2. I come from Node.js/TypeScript and know Spring only vaguely. Explain the event loop using Node comparisons, point out where Vert.x differs from Node, then ask me 3 questions. Wait for my answers.` |
 | Stuck while building | `I'm stuck on <X>. Here's what I tried: <Y>. Give me a hint only, not code.` |
 | After building | `/code-review` or `Review services/appointment for blocking calls on I/O threads. Rank problems by severity. Don't fix them.` |
 | Interview drill | `Ask me Q92-Q101 from java_job_interview.md one at a time. Grade each answer 1-5 against the reference answer and tell me what I missed.` |
@@ -134,7 +134,7 @@ flowchart LR
 
 | Service | Tech | Why this tech here |
 | --- | --- | --- |
-| patient-service | Quarkus + Panache + Postgres (blocking, virtual threads) | Simple CRUD on relational data. It's the easiest bridge from Spring and shows you can mix blocking and reactive code. |
+| patient-service | Quarkus + Panache + Postgres (blocking, virtual threads) | Simple CRUD on relational data. It's the easiest first Quarkus service and shows you can mix blocking and reactive code. |
 | appointment-service | Quarkus REST + Mutiny + Mongo (reactive) | It sees the most traffic, has flexible documents (slots, notes), and is where the JD's reactive emphasis matters. |
 | payment-service | Quarkus + Reactive Messaging | Gives the saga a participant that can fail. |
 | audit-service | **pure Vert.x 5**, no Quarkus | The JD asks for verticles, the event bus and Vert.x clients directly, and Quarkus hides those. This service proves you know the layer underneath. |
@@ -145,6 +145,7 @@ flowchart LR
 medbook/
   CLAUDE.md  NOTES.md  README.md
   docker-compose.yml          # Postgres, Mongo, Kafka, RabbitMQ, Redis, Keycloak
+  labs/java-bridge/           # M-0.5 exercises (plain Maven + JUnit 5)
   services/
     patient-service/
     appointment-service/
@@ -162,15 +163,17 @@ Make the repo **public on GitHub or GitLab** from day 1. The README with measure
 | # | Milestone | JD items proved | Labs | Hours | Cumulative |
 | --- | --- | --- | --- | --- | --- |
 | M0 | Setup | Git, Docker | - | 2 | 2 |
-| M1 | patient-service | Quarkus REST, Panache, CDI, MicroProfile Health, tests | L1, L2 | 7 | 9 |
-| M2 | appointment-service on MongoDB | Mongo schema, index, explain, aggregation | L6 | 8 | 17 |
-| M3 | Go reactive with Mutiny | Uni/Multi, event-loop rules, fixing blocking code | L3, L5 | 8 | 25 |
-| M4 | audit-service in pure Vert.x 5 | verticle, event bus, Vert.x Kafka/Mongo client | L4 | 9 | **34 (apply here)** |
-| M5 | Security and privacy | JWT, OAuth2/OIDC, encryption, healthcare data | L7 | 6 | 40 |
-| M6 | Distributed patterns | Saga, outbox, idempotency, FT, Redis, RabbitMQ | L8, L12 | 11 | 51 |
-| M7 | Observability | tracing, central logging, Prometheus/Grafana | L11 | 4 | 55 |
-| M8 | Ship it | GraalVM native, K8s, GitLab CI, Argo CD | L9, L10 | 7 | 62 |
-| M9 | Interview packaging | Clean Architecture, patterns, Scrum, STAR, mocks | - | 5 | 67 |
+| M-0.5 | Java bridge | Java 21, concurrency, CompletableFuture, virtual threads, DI/proxy, JPA basics | - | 10 | 12 |
+| M1 | patient-service | Quarkus REST, Panache, CDI, MicroProfile Health, tests | L1, L2 | 7 | 19 |
+| M2 | appointment-service on MongoDB | Mongo schema, index, explain, aggregation | L6 | 6.5 | 25.5 |
+| M3 | Go reactive with Mutiny | Uni/Multi, event-loop rules, fixing blocking code | L3, L5 | 8 | 33.5 |
+| M4 | audit-service in pure Vert.x 5 | verticle, event bus, Vert.x Kafka/Mongo client | L4 | 7 | **40.5 (apply here)** |
+| M4+ | Deferred extras | M2 aggregation, M4 worker verticle + 4 instances | - | 3.5 | 44 |
+| M5 | Security and privacy | JWT, OAuth2/OIDC, encryption, healthcare data | L7 | 6 | 50 |
+| M6 | Distributed patterns | Saga, outbox, idempotency, FT, Redis, RabbitMQ | L8, L12 | 11 | 61 |
+| M7 | Observability | tracing, central logging, Prometheus/Grafana | L11 | 4 | 65 |
+| M8 | Ship it | GraalVM native, K8s, GitLab CI, Argo CD | L9, L10 | 7 | 72 |
+| M9 | Interview packaging | Clean Architecture, patterns, Scrum, STAR, mocks | - | 5 | 77 |
 
 ---
 
@@ -201,15 +204,58 @@ Each milestone follows the same structure: **Goal → Concepts (read first) → 
 
 ---
 
-### M1. patient-service: the Spring → Quarkus bridge (7 h)
+### M-0.5. Java bridge: the gaps a Node/TS developer brings (10 h)
 
-**Goal:** a CRUD `Patient` API in Quarkus that you can compare line by line with the Spring version you already know.
+**Why this exists:** a diagnostic quiz on 15/12/2026 scored 5/30. The weak spots were shared-memory concurrency, Java 17-21 syntax, `CompletableFuture`, virtual threads, and the DI/proxy/transaction mechanism. M1-M4 assume all of these. TypeScript knowledge transfers well (sealed types map to discriminated unions), so lean on Node analogies.
+
+**Goal:** you can predict which thread runs a piece of code, spot a race condition, and read modern Java without stopping.
+
+**Where the code goes:** `labs/java-bridge/`, a plain Maven project with JUnit 5. No framework except in step 5.
+
+**Explained: what Node never taught you**
+- **Many threads share one heap.** In Node, one thread runs your JS, so `counter++` is safe. In Java, a singleton bean is hit by many threads at once. `counter++` is read, add, write, so two threads can both read 5 and both write 6. The fix is to keep no mutable state in singletons, or use `AtomicInteger` / concurrent collections.
+- **`CompletableFuture` is an eager Promise.** `thenApply` = `.then(x => value)` (map). `thenCompose` = `.then(x => promise)` (flatMap). Java doesn't auto-flatten, so the wrong one gives `CompletableFuture<CompletableFuture<T>>`. `supplyAsync` runs on `ForkJoinPool.commonPool()` unless you pass an executor. Mutiny's `Uni` (M3) is the *lazy* version.
+- **Three thread models.** Spring MVC/Tomcat: one platform thread per request, about 200 in the pool, blocking only hurts that request until the pool runs out. Node: one event loop, blocking hurts everyone. Vert.x/Quarkus: a few event loops plus a worker pool, so it has both behaviours depending on where your code runs.
+- **Virtual threads.** Cheap JVM-managed threads that unmount from their carrier thread while blocked on I/O. You write blocking code that scales like `await`. They don't help CPU-bound work, they shouldn't be pooled, and on Java 21 blocking inside `synchronized` pins the carrier (fixed in Java 24, JEP 491).
+- **Proxies make annotations work.** Spring and Quarkus wrap beans in a proxy, and the proxy opens the transaction for `@Transactional`. In Spring, `this.save()` skips the proxy, so no transaction starts and nothing warns you. Private methods can't be proxied at all. Quarkus ArC supports self-interception, so the same code works there (§1.2).
+
+**Build steps**
+1. **Modern syntax (1.5 h).** Model `Patient` as a `record`, and `BookingResult` as `sealed interface` with `Booked`, `SlotTaken` and `Invalid` records. Write a `switch` pattern over it with no `default`. Add a fourth record and read the compile error. Use `stream()` + `Optional` to find the oldest patient.
+2. **Maven + JUnit 5 (1 h).** `pom.xml` from scratch, `./mvnw test`, one parameterised test. Map each part to `package.json` / Jest in NOTES.md.
+3. **Races (2 h).** (a) A shared `int counter`, 100 tasks on an `ExecutorService`, each doing `counter++` 1000 times. Print the result 5 times. (b) `IntStream.range(0, 10_000).parallel().forEach(list::add)` on an `ArrayList`. Record the sizes. Fix (a) with `AtomicInteger` and (b) with `.boxed().toList()`. Test both fixes.
+4. **Async + virtual threads (3 h).** (a) Rewrite a Node `Promise.all` + chained `.then` example with `CompletableFuture`: `supplyAsync`, `thenApply`, `thenCompose`, `allOf`. Print `Thread.currentThread()` in every stage. (b) Run 10,000 tasks that each `Thread.sleep(100)`: first on a fixed pool of 200 platform threads, then on `Executors.newVirtualThreadPerTaskExecutor()`. Record wall-clock time for both. (c) Do a CPU-bound loop on virtual threads and note that nothing gets faster.
+5. **DI, proxy and transactions (1.5 h).** A tiny Spring Boot app with H2: `BookingService.book()` calling `this.save()`, where `save` is `@Transactional` and throws after an insert. Check whether the row stays. Then move `save` into another bean and check again. Port the same thing to Quarkus and compare.
+6. **JPA basics (1 h).** `Doctor` 1-N `Appointment` with LAZY fetch. Turn on SQL logging, loop over doctors and touch `appointments`, and count the queries (N+1). Fix with `JOIN FETCH`, then with `@BatchSize`. Write the query counts in NOTES.md.
+
+**Break it:** in step 4(b), wrap the `sleep` in `synchronized`, run with `-Djdk.tracePinnedThreads=full` on Java 21 (or read JEP 491 if you're on 24+), and explain the timing change.
+
+**Done when**
+- [ ] `./mvnw test` passes in `labs/java-bridge/`
+- [ ] NOTES.md: the wrong counts from step 3, the timing table from step 4(b), the query counts from step 6
+- [ ] NOTES.md: a 3-column table comparing Node, Spring MVC and Vert.x thread models, in your words
+- [ ] You can redo the 10 diagnostic quiz questions and score at least 24/30
+
+**Explain:** Q82 (proxy part), Q85 (N+1 part), Q100 (virtual threads), §2.3 Future/Promise.
+
+**Claude Code prompts**
+```
+Redo the 10-question Java diagnostic quiz from 15/12, in a new random order and wording. Grade 0-3 each.
+```
+```
+Give me 5 snippets. For each, I say whether it has a race condition and which thread runs it. Then grade me.
+```
+
+---
+
+### M1. patient-service: first Quarkus service, the Node → Quarkus bridge (7 h)
+
+**Goal:** a CRUD `Patient` API in Quarkus that you can compare with an Express/NestJS endpoint you already know. Spring comparisons stay in the notes because interviewers ask them (Q82, Q87), but you learn them from §1.2, not from memory.
 
 **Concepts (read first):** §1.1 build-time augmentation, §1.2 Spring ⇄ Quarkus table, §1.3 CDI, §1.4 thread model, §1.5 Panache, §1.6 MicroProfile.
 
 **Explained: what's new compared with Spring**
 - **Build-time augmentation.** Spring scans classes and wires beans at *startup*, using reflection. Quarkus does that work at *build time* and generates bytecode, so startup is fast and memory use is low. The cost: features that depend on runtime reflection or classpath scanning have to be declared up front. Interviewers ask this because it's the reason Quarkus exists.
-- **CDI scopes.** `@ApplicationScoped` is the default choice: a single instance created lazily behind a *client proxy*. `@Singleton` has no proxy, which makes it slightly faster but impossible to mock with `@InjectMock` in the usual way. `@RequestScoped` gives one instance per request. Compare with Spring: `@Component` is an eager singleton.
+- **CDI scopes.** `@ApplicationScoped` is the default choice: a single instance created lazily behind a *client proxy*. `@Singleton` has no proxy, which makes it slightly faster but impossible to mock with `@InjectMock` in the usual way. `@RequestScoped` gives one instance per request. Compare with Spring: `@Component` is an eager singleton. Compare with NestJS: providers are singletons by default too. In every case a singleton is shared by many threads in Java, so it must hold no mutable state (M-0.5 step 3).
 - **Panache.** It comes in two styles. *Active record* (`Patient extends PanacheEntity`, `Patient.findById(id)`) and *repository* (`PatientRepository implements PanacheRepository<Patient>`). Use the **repository** style. It fits Clean Architecture (M9) and is easier to mock.
 
 **Build steps**
@@ -220,15 +266,15 @@ Each milestone follows the same structure: **Goal → Concepts (read first) → 
 4. Add `@RunOnVirtualThread` to the list endpoint only. Then write in NOTES.md which thread each endpoint runs on.
 5. Validation: `@Valid` plus Bean Validation on a DTO. Map errors with an `ExceptionMapper` or `@ServerExceptionMapper`.
 6. Tests: `@QuarkusTest` with RestAssured. Don't configure any DB yourself; **Dev Services** starts Postgres through Testcontainers.
-7. **L2 comparison:** port one controller from your Spring `bookstore-api` and record start time and RSS for both in the README.
+7. **L2 comparison:** write the same `GET /patients/{id}` in Express or NestJS (20 lines, in-memory data is fine) and in Quarkus JVM mode. Record start time and RSS for both in the README. Native mode comes in M8.
 
 **Break it:** remove the `@Transactional` from POST and call it. Read the error and write down in NOTES.md why Panache refuses writes outside a transaction.
 
 **Done when**
 - [ ] `./mvnw verify` passes with no DB configuration
 - [ ] `/q/health/ready` returns UP and `/q/swagger-ui` shows the API
-- [ ] README table: Spring vs Quarkus start time and RSS (measured)
-- [ ] NOTES.md: your own Spring ⇄ Quarkus mapping, in your words
+- [ ] README table: Node vs Quarkus (JVM) start time and RSS (measured)
+- [ ] NOTES.md: your own Node/NestJS ⇄ Spring ⇄ Quarkus mapping (3 columns, Spring column from §1.2), in your words
 
 **Explain:** Q82-Q91.
 
@@ -242,7 +288,7 @@ Review PatientResource: for each method, tell me which thread runs it and whethe
 
 ---
 
-### M2. appointment-service on MongoDB (8 h)
+### M2. appointment-service on MongoDB (6.5 h)
 
 **Goal:** model appointments in MongoDB correctly, prevent double booking with an index, and show an index speedup with real `explain` numbers.
 
@@ -261,7 +307,7 @@ Review PatientResource: for each method, tell me which thread runs it and whethe
 4. Write the query "doctor's appointments in a date range, sorted". Run `explain` **before** creating any index and record the numbers.
 5. Create the ESR index, run `explain` again, and record the new numbers.
 6. Create the partial unique index for slots. Write a test that fires 50 parallel bookings at one slot and asserts that **exactly 1** succeeds. Map the duplicate key error to HTTP 409.
-7. Aggregation: "top 5 doctors by completed appointments last month, with average duration", using `$match` → `$group` → `$sort` → `$limit` → `$project`. Put `$match` first so it can use an index.
+7. **(After you apply, M4+.)** Aggregation: "top 5 doctors by completed appointments last month, with average duration", using `$match` → `$group` → `$sort` → `$limit` → `$project`. Put `$match` first so it can use an index.
 
 **Break it:** drop the unique index and re-run the 50-parallel test. Count the double bookings. This is your interview story for "why not check-then-insert in code?" (answer: a race between the check and the insert).
 
@@ -269,7 +315,7 @@ Review PatientResource: for each method, tell me which thread runs it and whethe
 - [ ] README table: `totalDocsExamined / nReturned / ms` before and after the index
 - [ ] The concurrency test passes: exactly 1 of 50 succeeds
 - [ ] ADR 001 written: embed vs reference, with reasons
-- [ ] Aggregation pipeline with 5 stages and a test
+- [ ] (M4+, after you apply) Aggregation pipeline with 5 stages and a test
 
 **Explain:** Q102-Q109.
 
@@ -329,7 +375,7 @@ Give me 5 short code snippets. Some block the event loop and some don't. I class
 
 ---
 
-### M4. audit-service in pure Vert.x 5 (9 h)
+### M4. audit-service in pure Vert.x 5 (7 h)
 
 **Goal:** prove you understand the layer under Quarkus: verticles, the event bus, Vert.x clients and worker verticles, with no framework magic.
 
@@ -346,8 +392,8 @@ Give me 5 short code snippets. Some block the event loop and some don't. I class
 2. **KafkaIngestVerticle** consumes `appointment.events` and **sends** each event over the event bus to `audit.write`.
 3. **MongoWriterVerticle** consumes `audit.write` and inserts into Mongo `audit_log` with the reactive Mongo client. It replies with the inserted id.
 4. **HttpVerticle** serves `GET /audit?patientId=...&from=...` and queries Mongo. Index `{patientId:1, at:-1}`, following the ESR rule from M2.
-5. **ReportWorkerVerticle** (WORKER) produces a "CSV export" with a deliberately blocking file write. It shows the correct home for blocking code.
-6. Deploy 4 instances of HttpVerticle. In NOTES.md, draw which event loop serves what.
+5. **(After you apply, M4+.)** **ReportWorkerVerticle** (WORKER) produces a "CSV export" with a deliberately blocking file write. It shows the correct home for blocking code.
+6. **(After you apply, M4+.)** Deploy 4 instances of HttpVerticle. In NOTES.md, draw which event loop serves what.
 7. Tests with `vertx-junit5` (`VertxTestContext`). Add a test that fails if a blocked-thread warning appears: set `setMaxEventLoopExecuteTime` low and assert that no warning shows up under a burst of load.
 
 **Break it:** do a blocking Mongo-style call (simulate it with `Thread.sleep`) inside MongoWriterVerticle. Watch the HTTP verticle on the *same* event loop slow down while other event loops stay fine. That proves the "one verticle, one thread" model.
@@ -355,7 +401,7 @@ Give me 5 short code snippets. Some block the event loop and some don't. I class
 **Done when**
 - [ ] Event flow works end to end: appointment-service → Kafka → audit-service → Mongo. For now, publish events directly from appointment-service; M6 replaces this with an outbox.
 - [ ] `vertx-junit5` tests pass, including the no-blocking test
-- [ ] NOTES.md has a diagram of the event loops and verticles, drawn by you
+- [ ] NOTES.md has a diagram of the event loops and verticles, drawn by you (single instance now; redraw with 4 instances in M4+)
 - [ ] **Commit, update the README, and apply for the job.** You can now show the whole core stack.
 
 **Explain:** Q92-Q101 again, now with your own audit-service as the example.
@@ -526,14 +572,14 @@ I'll describe my saga. Play a chaos monkey: name 5 failure timings (crash after 
 
 ## Part D. Calendar (14/12/2026 → early Feb 2027)
 
-At about 10 h/week, for example 1.5 h on weekdays and 2.5 h on Saturday:
+Dates are fixed. Until you apply, the pace is about 14 h/week (2 h every day); after that, about 10 h/week.
 
 | Dates | Milestones | Checkpoint |
 | --- | --- | --- |
-| 14-20 Dec | M0, M1, start M2 | patient-service is green |
+| 14-20 Dec | M0, M-0.5, M1 | bridge labs green, then patient-service green |
 | 21-27 Dec | finish M2, M3 | **p95 table for the blocking lab** |
 | 28 Dec-04 Jan | M4, README | **Apply before 06/01/2027** |
-| 05-11 Jan | M5 | 5-case auth table |
+| 05-11 Jan | M4+, M5 | aggregation test + 5-case auth table |
 | 12-25 Jan | M6 | L8 test: 0 lost, 0 duplicates |
 | 26 Jan-01 Feb | M7, M8 | push → deploy works |
 | 02-08 Feb | M9 | 3 mocks done |
@@ -545,10 +591,12 @@ Daily: 15 min of `jobsgo-` flashcards (§0.2).
 ## Part E. Progress tracker
 
 - [ ] M0 Setup
+- [ ] M-0.5 Java bridge
 - [ ] M1 patient-service
 - [ ] M2 Mongo appointment-service
 - [ ] M3 Reactive + blocking lab
 - [ ] M4 Vert.x audit-service, **then apply**
+- [ ] M4+ Deferred extras (M2 aggregation, M4 worker + instances)
 - [ ] M5 Security
 - [ ] M6 Distributed patterns
 - [ ] M7 Observability
